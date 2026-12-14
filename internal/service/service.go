@@ -24,7 +24,6 @@ type WorkoutService interface {
 	DeleteExerciseSet(ctx context.Context, exerciseSetID int64) error
 
 	AddCardioToWorkout(ctx context.Context, workoutID, userID, exerciseID int64, notes string, cardio *model.CardioRecord) error
-	//UpdatePersonalRecord(ctx context.Context, userID int64, we *model.WorkoutExercise, date time.Time) error
 	GetPersonalRecords(ctx context.Context, userId int64) ([]*model.PersonalRecord, error)
 	DeleteCardioRecord(ctx context.Context, cardioID int64) error
 

@@ -22,10 +22,13 @@ type httpConfig struct {
 func NewHTTPConfig() (config.HTTPConfig, error) {
 	host := os.Getenv(httpHostEnvName)
 	if len(host) == 0 {
-		return nil, errors.New("http host not found")
+		host = "0.0.0.0"
 	}
 
 	port := os.Getenv(httpPortEnvName)
+	if len(port) == 0 {
+		port = os.Getenv("PORT")
+	}
 	if len(port) == 0 {
 		return nil, errors.New("http port not found")
 	}

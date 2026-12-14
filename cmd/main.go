@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"crypto/sha256"
+	"encoding/hex"
 	authImpl "github.com/biryanim/workoutbook/internal/api/auth"
 	"github.com/biryanim/workoutbook/internal/api/middleware"
 	workoutImpl "github.com/biryanim/workoutbook/internal/api/workout"
@@ -20,6 +21,7 @@ import (
 	csrf "github.com/utrack/gin-csrf"
 	"log"
 	"net/http"
+	"os"
 )
 
 func main() {
@@ -44,7 +46,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to load jwt config: %v", err)
 	}
-	fmt.Println(pgConfig.DSN())
 	dbClient, err := pg.New(ctx, pgConfig.DSN())
 	if err != nil {
 		log.Fatalf("failed to initialize db client: %v", err)
@@ -66,20 +67,22 @@ func main() {
 
 	r.Use(middleware.SecurityHeaders())
 	r.Use(middleware.CORS())
-	r.Use(middleware.XSSMiddleware())
+	r.Use(middleware.XSSJSONMiddleware())
 
-	store := cookie.NewStore([]byte("your-secret-key-32-bytes-long!!"))
+	sessionKey := sha256.Sum256(append([]byte("workoutbook-session:"), jwtConfig.TokenSecret()...))
+	csrfKey := sha256.Sum256(append([]byte("workoutbook-csrf:"), jwtConfig.TokenSecret()...))
+	store := cookie.NewStore(sessionKey[:])
 	store.Options(sessions.Options{
 		Path:     "/",
-		MaxAge:   3600 * 24, // 24 часа
+		MaxAge:   3600 * 24,
 		HttpOnly: true,
-		Secure:   false, // В проде сменить на true с HTTPS
+		Secure:   os.Getenv("RENDER") == "true",
 		SameSite: http.SameSiteStrictMode,
 	})
 	r.Use(sessions.Sessions("workout_session", store))
 
 	r.Use(csrf.Middleware(csrf.Options{
-		Secret: "csrf-secret-key-change-in-production",
+		Secret: hex.EncodeToString(csrfKey[:]),
 		ErrorFunc: func(c *gin.Context) {
 			c.JSON(http.StatusForbidden, gin.H{
 				"error": "CSRF token mismatch",
@@ -99,7 +102,6 @@ func main() {
 }
 
 func setupRoutes(r *gin.Engine, authHandler *authImpl.Implementation, workoutHandler *workoutImpl.Implementation) {
-	// Отдаем HTML страницы
 	r.GET("/", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", gin.H{
 			"csrf_token": csrf.GetToken(c),
@@ -126,7 +128,6 @@ func setupRoutes(r *gin.Engine, authHandler *authImpl.Implementation, workoutHan
 		})
 	})
 
-	// Публичные API роуты
 	public := r.Group("/api")
 	{
 		public.POST("/register", authHandler.Register)
@@ -136,7 +137,6 @@ func setupRoutes(r *gin.Engine, authHandler *authImpl.Implementation, workoutHan
 		})
 	}
 
-	// Защищенные API роуты
 	protected := r.Group("/api")
 	protected.Use(authHandler.AuthMiddleware())
 	{

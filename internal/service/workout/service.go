@@ -196,7 +196,6 @@ func (s *serv) DeleteExerciseSet(ctx context.Context, exerciseSetID int64) error
 		}
 
 		if len(sets) == 0 {
-			fmt.Println("AAAAAAAAAAAAAAAAAAAAAAa")
 			err = s.workoutRepository.DeleteWorkoutExercise(ctx, workoutExerciseID)
 			if err != nil {
 				return fmt.Errorf("failed to delete workout exercise: %w", err)

@@ -2,6 +2,7 @@ package config
 
 import (
 	"github.com/joho/godotenv"
+	"os"
 	"time"
 )
 
@@ -20,7 +21,7 @@ type JWTConfig interface {
 
 func Load(path string) error {
 	err := godotenv.Load(path)
-	if err != nil {
+	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
 

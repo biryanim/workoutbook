@@ -1,2 +1,5 @@
-/bin
-/.idea
+/bin/
+/.idea/
+/app
+/goose
+/local.env

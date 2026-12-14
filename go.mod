@@ -1,6 +1,6 @@
 module github.com/biryanim/workoutbook
 
-go 1.24.1
+go 1.27
 
 require (
 	github.com/Masterminds/squirrel v1.5.4

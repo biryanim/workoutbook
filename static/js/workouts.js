@@ -98,9 +98,11 @@ async function loadWorkoutDetail(workoutId) {
     try {
         const data = await WorkoutAPI.getWorkout(workoutId);
         const workout = data.workout;
+        console.log('Дата тренировки:', workout.date);
+
 
         document.getElementById('workoutName').textContent = workout.name;
-        document.getElementById('workoutDate').textContent = formatDate(workout.date);
+        document.getElementById('workoutDate').textContent = formatDate(workout.workout_date);
 
         const container = document.getElementById('exercises-list');
         const exercises = workout.exercises || [];

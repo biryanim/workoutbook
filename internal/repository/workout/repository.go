@@ -173,7 +173,6 @@ func (r *repo) ListWorkouts(ctx context.Context, userId int64, filter *model.Wor
 }
 
 func (r *repo) UpdateWorkout(ctx context.Context, workout *model.Workout) error {
-	fmt.Println(workout.Date)
 	query, args, err := r.qb.
 		Update("workouts").
 		Set("name", workout.Name).

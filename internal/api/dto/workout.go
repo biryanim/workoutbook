@@ -92,9 +92,9 @@ type AddExerciseRequest struct {
 }
 
 type SetDTO struct {
-	SetNumber int     `json:"set_number" binding:"required"`
-	Weight    float64 `json:"weight" binding:"required"`
-	Reps      int     `json:"reps" binding:"required"`
+	SetNumber int     `json:"set_number" binding:"required,gt=0"`
+	Weight    float64 `json:"weight" binding:"required,gt=0"`
+	Reps      int     `json:"reps" binding:"required,gt=0"`
 }
 
 type PersonalRecord struct {

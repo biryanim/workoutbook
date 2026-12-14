@@ -8,7 +8,7 @@ create table users (
     updated_at timestamp
 );
 
-CREATE TABLE IF NOT EXISTS exercises (
+create table exercises (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     type VARCHAR(20) NOT NULL CHECK (type IN ('strength', 'cardio')),
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS exercises (
     created_at TIMESTAMP NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS workouts (
+create table workouts (
     id int generated always as identity primary key,
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS workouts (
     updated_at TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS workout_exercises (
+create table workout_exercises (
     id int generated always as identity primary key,
     workout_id INTEGER REFERENCES workouts(id) ON DELETE CASCADE,
     exercise_id INTEGER REFERENCES exercises(id),
@@ -53,7 +53,7 @@ create table cardio_records(
     created_at timestamp default now()
 );
 
-CREATE TABLE IF NOT EXISTS personal_records (
+create table personal_records (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     exercise_id INTEGER REFERENCES exercises(id) ON DELETE CASCADE ,
@@ -64,12 +64,12 @@ CREATE TABLE IF NOT EXISTS personal_records (
     UNIQUE(user_id, exercise_id, record_type)
 );
 
-CREATE INDEX IF NOT EXISTS idx_workouts_user_id ON workouts(user_id);
-CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts(date);
-CREATE INDEX IF NOT EXISTS idx_workout_exercises_workout_id ON workout_exercises(workout_id);
-CREATE INDEX IF NOT EXISTS idx_workout_exercises_exercise_id ON workout_exercises(exercise_id);
-CREATE INDEX IF NOT EXISTS idx_personal_records_user_id ON personal_records(user_id);
-CREATE INDEX IF NOT EXISTS idx_personal_records_exercise_id ON personal_records(exercise_id);
+create index idx_workouts_user_id ON workouts(user_id);
+create index idx_workouts_date ON workouts(date);
+create index idx_workout_exercises_workout_id ON workout_exercises(workout_id);
+create index idx_workout_exercises_exercise_id ON workout_exercises(exercise_id);
+create index idx_personal_records_user_id ON personal_records(user_id);
+create index idx_personal_records_exercise_id ON personal_records(exercise_id);
 
 INSERT INTO exercises (name, type, muscle_group, description) VALUES
     ('Жим лежа', 'strength', 'Грудь', 'Базовое упражнение для развития грудных мышц, передних дельт и трицепсов'),

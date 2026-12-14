@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: workoutbook
+    runtime: go
+    plan: free
+    buildCommand: 'go build -buildvcs=false -o app ./cmd && GOBIN="$PWD" go install github.com/pressly/goose/v3/cmd/goose@v3.20.0'
+    startCommand: './goose -dir migrations postgres "$PG_DSN" up && ./app'
+    envVars:
+      - key: PG_DSN
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_TOKEN_EXPIRATION
+        value: 24h
+      - key: HTTP_HOST
+        value: 0.0.0.0
