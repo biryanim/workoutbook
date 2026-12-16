@@ -3,9 +3,9 @@ FROM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+RUN CGO_ENABLED=0 GOBIN=/out go install -tags='no_mysql no_sqlite3 no_clickhouse no_mssql no_libsql no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@v3.30.2
 COPY . .
 RUN CGO_ENABLED=0 go build -buildvcs=false -o /out/workoutbook ./cmd
-RUN CGO_ENABLED=0 GOBIN=/out go install github.com/pressly/goose/v3/cmd/goose@v3.20.0
 
 FROM alpine:3.21
 WORKDIR /app
