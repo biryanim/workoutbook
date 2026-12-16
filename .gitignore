@@ -3,3 +3,4 @@
 /app
 /goose
 /local.env
+/deploy.env

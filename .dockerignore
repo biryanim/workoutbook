@@ -1,0 +1,11 @@
+.git
+.idea
+.agents
+.aws
+.codex
+bin
+app
+goose
+local.env
+deploy.env
+*.txt
